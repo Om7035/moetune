@@ -13,3 +13,6 @@ moetune_bench
 !README.md
 .agents/
 .claude/
+agent/
+skills-lock.json
+PRD.md.txt
