@@ -1,0 +1,599 @@
+{
+  "version": 1,
+  "skills": {
+    "agent-workflow-playbook": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/agent-workflow-playbook/SKILL.md",
+      "computedHash": "c96a3c94319bfcb31104d753faf03b51be9282e5a772faea90ca82cc62652856"
+    },
+    "ai-launch-playbook": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/ai-launch-playbook/SKILL.md",
+      "computedHash": "ff1376199eb111cb872c0a76f1370ab9906151c26d619c10eb4d8c636c560d86"
+    },
+    "ai-product-launch": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/ai-product-launch/SKILL.md",
+      "computedHash": "3f86c7f40c2dea3a9842467a2c32c8e5548c68ac3dc3cbb01954c858d033e55a"
+    },
+    "aso-playbook": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/aso-playbook/SKILL.md",
+      "computedHash": "43c72e94153f56484fc6e2c36d4d2a8a0c38797c53468c1c5d873bd46943a8a0"
+    },
+    "b2b-marketing-playbook": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/b2b-marketing-playbook/SKILL.md",
+      "computedHash": "0d38e3994e56b08091d575cffc24fbf2872c6257ed673692472bfff169f280f2"
+    },
+    "code-review-skill": {
+      "source": "awesome-skills/code-review-skill",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "45bce6c34d9014b51a5163640455dd7fefa0726be41013cd21540d0a41026c3a"
+    },
+    "coding-guidelines": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/coding-guidelines/SKILL.md",
+      "computedHash": "5aec8481de78884af32ee3ac1efda3c0d355b2ca7c46717dc6ce5f5f1d476b88"
+    },
+    "community-ambassador-playbook": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/community-ambassador-playbook/SKILL.md",
+      "computedHash": "58ce323f9d42bcadb122cc84c5e7a1fc9fdafb6c1aef84481226ef24d8a11a3d"
+    },
+    "community-building-playbook": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/community-building-playbook/SKILL.md",
+      "computedHash": "2730f74e4d250fa9f7d89291be0eaf2077dcfc336caa6ba4a0e7a40322d45dc2"
+    },
+    "competitor-research-playbook": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/competitor-research-playbook/SKILL.md",
+      "computedHash": "263942a9fc894ebd51a374a5d2bbff19e3a0aceb1dd6b5b27f723ba45331ab64"
+    },
+    "core-actionbook": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/core-actionbook/SKILL.md",
+      "computedHash": "1cdd75b5f9a4dbf52693a7fec955d7b26225d15f9851aa16fda3155301e64d29"
+    },
+    "core-agent-browser": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/core-agent-browser/SKILL.md",
+      "computedHash": "348ba429bcbb4852f1ced58a23b8c67ea6298d02552be5c1c2c27d193492d7c4"
+    },
+    "core-dynamic-skills": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/core-dynamic-skills/SKILL.md",
+      "computedHash": "336548301d729eee68bbf9afd9f6ca53c6cf7e655982d2c5c470192092bb4a76"
+    },
+    "core-fix-skill-docs": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/core-fix-skill-docs/SKILL.md",
+      "computedHash": "ef39f065f6825b4136ac0e38a0a6b8f80b08d74716d166b1dd4361c2196e973e"
+    },
+    "developer-marketing-playbook": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/developer-marketing-playbook/SKILL.md",
+      "computedHash": "2c03aaa339953536a95fa0fa6e93fe5c75722cceb0c6e283f0aa3b108ecb157b"
+    },
+    "devrel-playbook": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/devrel-playbook/SKILL.md",
+      "computedHash": "7f783095d1c1f161c233047f291363c45673a1ed6f260757d8fd9f84ef07d3a3"
+    },
+    "domain-cli": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/domain-cli/SKILL.md",
+      "computedHash": "557d21b48b4db0065febb7d3db526da8d5f4fe4495da9575c26cb9279f3769cd"
+    },
+    "domain-cloud-native": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/domain-cloud-native/SKILL.md",
+      "computedHash": "6711431158be6eda4f764f8bae7fabd9b83e2598efe87a398846893623f248c0"
+    },
+    "domain-embedded": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/domain-embedded/SKILL.md",
+      "computedHash": "326fa17b7101c4b6fc8980a164eaf90f8b556286c01931320f9c0a3f443a5024"
+    },
+    "domain-fintech": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/domain-fintech/SKILL.md",
+      "computedHash": "d28a626de80da6e22a027c36c65ba6bf7ab7ab6b3715ad505398055a93042f14"
+    },
+    "domain-iot": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/domain-iot/SKILL.md",
+      "computedHash": "5742cf568b68d8e6c23845dd92a81b3914a491e30055546635c1aefb449faeb7"
+    },
+    "domain-ml": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/domain-ml/SKILL.md",
+      "computedHash": "e55738cf7dbac332ecc481876a32e7e98f03e00d7ab31ad74773007b1f0e3e5f"
+    },
+    "domain-web": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/domain-web/SKILL.md",
+      "computedHash": "d149408567c4daeb43fcf71fd516060f6fb7dfb831c49142a17ffe6c1d1d3531"
+    },
+    "gingiris-aso-growth": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gingiris-aso-growth/SKILL.md",
+      "computedHash": "24ed6fb766c0d2816f6d8d3df4973bf88bb23dd3935237477f78dfddb31b956b"
+    },
+    "gingiris-b2b-growth": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gingiris-b2b-growth/SKILL.md",
+      "computedHash": "5ace8457207da98218a022312309b9f8fe29c2e40e9b31ea2432c1d646b69b69"
+    },
+    "gingiris-github-star-growth": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gingiris-github-star-growth/SKILL.md",
+      "computedHash": "35c31ce29423556c3f6e2b7e42aaced1b02fef8bbb51319e5effc050f567214f"
+    },
+    "gingiris-go-global": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gingiris-go-global/SKILL.md",
+      "computedHash": "51ace5a31ebf422940e744adb75170da5043aa391de7984532df0b824896ad3a"
+    },
+    "gingiris-growth-finder": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gingiris-growth-finder/SKILL.md",
+      "computedHash": "b78d5b7c802a0ea239614ca07a82072538616e5b42a4e28cb8308a1d626a7f63"
+    },
+    "gingiris-kol-outreach": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gingiris-kol-outreach/SKILL.md",
+      "computedHash": "dfd52b34cbbe71a52b8e4bbff1d595f4184a4c19913a16d96ca20418b9b26c85"
+    },
+    "gingiris-launch": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gingiris-launch/SKILL.md",
+      "computedHash": "c1ea88a55252951c44b85f83fe98d61f5a05aa4540c3cd8a198963bf9fad57cf"
+    },
+    "gingiris-opensource": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gingiris-opensource/SKILL.md",
+      "computedHash": "6f36f911139f28c372bc73391c429d30e93e5692bcb1c0396b565b1022507842"
+    },
+    "gingiris-seo-geo": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gingiris-seo-geo/SKILL.md",
+      "computedHash": "541b7537ee5ce0607e4221eed73fb70bec7941a3371a38d0cccf13f65a616152"
+    },
+    "gingiris-seo-geo-agent": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gingiris-seo-geo-agent/SKILL.md",
+      "computedHash": "491ae8d16e0aa91a689c6edc2931c6b518d195ce7db8cf0351d2eed775883d43"
+    },
+    "gingiris-twitter-agent-ops": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gingiris-twitter-agent-ops/SKILL.md",
+      "computedHash": "ebbc779a52175044fb7bc9c1c65d92afd6be1716909d2604c278ff1fc37c5b9c"
+    },
+    "gingiris-ugc-matrix": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gingiris-ugc-matrix/SKILL.md",
+      "computedHash": "e0c0b17a7d1d89c754554e00dc0e521f5874b23fdcdbcd5f5ece8c56110262f3"
+    },
+    "gingiris-user-interview": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gingiris-user-interview/SKILL.md",
+      "computedHash": "dbbaddd1a7d3081b15e355114eb4f14d4eb4ecd61e4c2ad430ecdd290dcdfc61"
+    },
+    "github-stars-playbook": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/github-stars-playbook/SKILL.md",
+      "computedHash": "839002f4b94bcb760d94d5d72dd9b03832fb9879bd34ae209dbc735a342f1e4b"
+    },
+    "go-to-market-playbook": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/go-to-market-playbook/SKILL.md",
+      "computedHash": "7ade48ffa6408ed9f8865105f7be866437497aa88867063741c0c272a6dee772"
+    },
+    "gr": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gr/SKILL.md",
+      "computedHash": "580c8b7fd5dfae085775303aef23e9f6b8782bc8ad5f98d29c0dec8071474870"
+    },
+    "gr-aso": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gr-aso/SKILL.md",
+      "computedHash": "bf6045272e568035e45e65294ea0e669e2a6da4d50f3d020249046cca0050f63"
+    },
+    "gr-b2b-growth": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gr-b2b-growth/SKILL.md",
+      "computedHash": "f79e830952113a1dfa6d2cf87c37ac3b558a35e0773ea2c994b0edf66ae8c704"
+    },
+    "gr-backlinks": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gr-backlinks/SKILL.md",
+      "computedHash": "85230623e56821e70b9c258a4444aa385bd54863f9d0a2602624feb78936c3be"
+    },
+    "gr-blog-post": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gr-blog-post/SKILL.md",
+      "computedHash": "8c09ff61b4f1ca7d139a0203ae61f08e1c582ae71775fec25224881cf77a8396"
+    },
+    "gr-community-ambassador": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gr-community-ambassador/SKILL.md",
+      "computedHash": "03362a384d966dac19b6b4888fd4e2cad05db44f76b7e3479b72eb9f78c11420"
+    },
+    "gr-competitor": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gr-competitor/SKILL.md",
+      "computedHash": "274cc92a5b59d326bde3daea7325c68effdbf034fbf03825f915a51c39cfbe98"
+    },
+    "gr-competitor-research": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gr-competitor-research/SKILL.md",
+      "computedHash": "1652cf418d35f27eef3ecaf38bcefb8deae582d92ac31dcfd2e13110d4222fc8"
+    },
+    "gr-core": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gr-core/SKILL.md",
+      "computedHash": "69d1e89818a572090f42639aa746325bedab378df885c0df3e6a7b57c766d49b"
+    },
+    "gr-geo-cite": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gr-geo-cite/SKILL.md",
+      "computedHash": "d1391f574a5081928d174fbf12bb11cfd06023a4b91d403adfa2f9195bfe3730"
+    },
+    "gr-oss-marketing": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gr-oss-marketing/SKILL.md",
+      "computedHash": "07c7e5a65a5ac0c300056e3c6fbfabd845de10fdb8fc5d8b3653e0d2bf063b2f"
+    },
+    "gr-ph-launch": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gr-ph-launch/SKILL.md",
+      "computedHash": "9c60d0e8196e46d66681c83fbb3cf5a00f5a2af0330ab64ae8fe374236fc78cb"
+    },
+    "gr-product-dev-ops": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gr-product-dev-ops/SKILL.md",
+      "computedHash": "7d909840584c68a1c172a7f7d18c5e843925b77d54d4a9e8435281ac94e96f50"
+    },
+    "gr-readme": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gr-readme/SKILL.md",
+      "computedHash": "cf7025153fee7dd39f1d15d9bc7a37ecdcee606780efeff4e3f8a8ca03403796"
+    },
+    "gr-seo-geo-agent": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gr-seo-geo-agent/SKILL.md",
+      "computedHash": "c1c74a854bdbb661fdde671275fe2b7df71062f2bd03ca2dfdab318e273f4f1b"
+    },
+    "gr-seo-patrol": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gr-seo-patrol/SKILL.md",
+      "computedHash": "f580275f7e1dd97610b7c7434f6efb240fe86fd7046367be72652ee4ed9782df"
+    },
+    "gr-social-distill": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gr-social-distill/SKILL.md",
+      "computedHash": "725df03972c37507219b1bbdf6d335a06039b19a7436ea53f46e57ee7155eef1"
+    },
+    "gr-user-interview": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gr-user-interview/SKILL.md",
+      "computedHash": "2071cbe2e25f7fd4cf7faa48a3c0ff7679b4f7e68a3a220f8a737dcd400bf1d5"
+    },
+    "growth-hacking-playbook": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/growth-hacking-playbook/SKILL.md",
+      "computedHash": "e6a22a522d49c15a5e4577ab94b1a64fe1279e22b07dafc14f93fbc40328d304"
+    },
+    "hardware-saas-gtm": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/hardware-saas-gtm/SKILL.md",
+      "computedHash": "379346304198e59422b2f381a1cc0c78d1e331700df407fe44dddc4426361be9"
+    },
+    "kol-outreach": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/kol-outreach/SKILL.md",
+      "computedHash": "a1abb1c3a8bf804e20a82f5fb734b0a823626a92041f77987a555515b5797cb5"
+    },
+    "m01-ownership": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/m01-ownership/SKILL.md",
+      "computedHash": "40ee119397748829904475e81bafcb4e16d0ed474d1d92fc9d1a9bf45e461c2a"
+    },
+    "m02-resource": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/m02-resource/SKILL.md",
+      "computedHash": "06c2cb0985dd7bc33f89e9ba58f25d2ad6814268e13a0cac3afd8e0e20f53ebb"
+    },
+    "m03-mutability": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/m03-mutability/SKILL.md",
+      "computedHash": "4702dc283d5921427bdf620097fa66b5102f44961c8278390cc065c3475b6604"
+    },
+    "m04-zero-cost": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/m04-zero-cost/SKILL.md",
+      "computedHash": "95fd1808fe1240025f9bb448e17cf96a58102c94fe547a2087f2c0ab71117878"
+    },
+    "m05-type-driven": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/m05-type-driven/SKILL.md",
+      "computedHash": "fcdf631b21da764c89c57c40c9bb3907e468c1a8b77ddaab9db0aad6989268c9"
+    },
+    "m06-error-handling": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/m06-error-handling/SKILL.md",
+      "computedHash": "83ea4e20be18f063983b98fe764f4110f35b5101033ddbc933fc298e9d4b8f36"
+    },
+    "m07-concurrency": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/m07-concurrency/SKILL.md",
+      "computedHash": "b8d9a2048345a6d91def369fbc36340b7c47c3cefae974d5aab80aa3c1a0e46c"
+    },
+    "m09-domain": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/m09-domain/SKILL.md",
+      "computedHash": "9d59c8d205e895a2a120d5f800048e2917f50b17a7be7fd52ec38306285910cc"
+    },
+    "m10-performance": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/m10-performance/SKILL.md",
+      "computedHash": "6945acaf86bd024e6cade6b71d23026e4969909592eb12ea03e75ed6d3b3a25e"
+    },
+    "m11-ecosystem": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/m11-ecosystem/SKILL.md",
+      "computedHash": "bf80e501b0acba4fc732fe7282758807372f2a91850fbfd052b7e873915bded2"
+    },
+    "m12-lifecycle": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/m12-lifecycle/SKILL.md",
+      "computedHash": "66895917c0d6ce31b365ecfd930db3682698a0b90794b22c3b7ef4c6c13b1ba6"
+    },
+    "m13-domain-error": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/m13-domain-error/SKILL.md",
+      "computedHash": "20c8eca5a93c0f1ceed93200a96c7c1cb8c0a7cac8118b77e5a3697cfeb5c81d"
+    },
+    "m14-mental-model": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/m14-mental-model/SKILL.md",
+      "computedHash": "604d74ca5f78f8fbca78eb190b6c5ca77ac36d999c3304c965cff89df625e3d1"
+    },
+    "m15-anti-pattern": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/m15-anti-pattern/SKILL.md",
+      "computedHash": "f1734c43801554dd73419f6586af343c04bdf33361318b658641c0c22d094842"
+    },
+    "meta-cognition-parallel": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/meta-cognition-parallel/SKILL.md",
+      "computedHash": "58d63daf7476bd4fab4299ddbb299efb4611ee11938ebae246333d19176bb2fe"
+    },
+    "open-source-marketing-playbook": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/open-source-marketing-playbook/SKILL.md",
+      "computedHash": "afec0367de647181633b570309257de100b600f033c958cd0da6baace2a55090"
+    },
+    "plg-playbook": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/plg-playbook/SKILL.md",
+      "computedHash": "b7f8b7a9f34ca21c00109bace9d903feac8757504929c06da3fa876cd5eae784"
+    },
+    "product-hunt-launch-guide": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/product-hunt-launch-guide/SKILL.md",
+      "computedHash": "b90daf3031a19597a597c0cd68227b25feda98d2250ca48bf46348b78bdc5661"
+    },
+    "product-hunt-launch-playbook-win-1-daily": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/product-hunt-launch-playbook-win-1-daily/SKILL.md",
+      "computedHash": "1409a8b2946c02dbdcb80081ddf69651c0b309c7f2567a637a8882f421c46e6b"
+    },
+    "product-hunt-playbook": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/product-hunt-playbook/SKILL.md",
+      "computedHash": "551f550310b2f9b3acc7523eae57b6d5454bc4952f2009170d7e6991073b5f5f"
+    },
+    "rust-call-graph": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/rust-call-graph/SKILL.md",
+      "computedHash": "41efd34b87e2397b83af61c8a771261986e59627aaca4895e9c65e44406a5225"
+    },
+    "rust-code-navigator": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/rust-code-navigator/SKILL.md",
+      "computedHash": "a3fc99213b41daed24a90e39bd34498571f072500dc12f978ae5e97b7eb12df0"
+    },
+    "rust-daily": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/rust-daily/SKILL.md",
+      "computedHash": "f05480130f89924a17ea87c9434dc8252515c7e7b0a51e661d2b576576c24fcf"
+    },
+    "rust-deps-visualizer": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/rust-deps-visualizer/SKILL.md",
+      "computedHash": "19b397cb28319a912d62cbad6c33fdb024ef3f8916f4bc693cc6125406edabe5"
+    },
+    "rust-learner": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/rust-learner/SKILL.md",
+      "computedHash": "61453342609f7fc3575f7ab72f2898ed993ad59223eeac46ea493794f9880878"
+    },
+    "rust-refactor-helper": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/rust-refactor-helper/SKILL.md",
+      "computedHash": "0dcbec9380651de430ce900f95e5ebcd93bb85cd371911df9f098a5baf29c50e"
+    },
+    "rust-router": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/rust-router/SKILL.md",
+      "computedHash": "0e253e188e9bad0b6f77e5038fb798ee401434997db1bb4a32ad7c7e08a46d46"
+    },
+    "rust-skill-creator": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/rust-skill-creator/SKILL.md",
+      "computedHash": "c9ea80eb2e0f84b6af172f4260960ded66485a7aaf2725a23b12c3671fa0eac5"
+    },
+    "rust-skills": {
+      "source": "leonardomso/rust-skills",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "9251cf53b34b0921f8216cf444ffaf714096aaa1dce17ba438f8e7421485d8e8"
+    },
+    "rust-symbol-analyzer": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/rust-symbol-analyzer/SKILL.md",
+      "computedHash": "6014f13bcb77d9ca5a676be25121451ef462e5c7343cb2a3fff30f0d4d121ed6"
+    },
+    "rust-trait-explorer": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/rust-trait-explorer/SKILL.md",
+      "computedHash": "e3a9f3c4cfdc8534ea0f963e55c5f871e710a9b2fe0ddb09a77701d15dd7ac8a"
+    },
+    "saas-growth-playbook": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/saas-growth-playbook/SKILL.md",
+      "computedHash": "8475d45fae98d964400871f3de85dab463f29a73fa8626727cb22c6fa32bde9b"
+    },
+    "saas-marketing-playbook": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/saas-marketing-playbook/SKILL.md",
+      "computedHash": "4badd427e656abbddb0e665bc5ce7bc2024711e0279501ed7d0f87206b556b35"
+    },
+    "startup-consultant": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/startup-consultant/SKILL.md",
+      "computedHash": "d3d0ac2942f0539bde7615c912b9df2d2ca6bd64cc07b9387dac395db29cd022"
+    },
+    "startup-growth-playbook": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/startup-growth-playbook/SKILL.md",
+      "computedHash": "47985bf68345af7d386f7d8297720a5e5ca30ed42403c2cb3d848bb6e3e43a2f"
+    },
+    "startup-launch": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/startup-launch/SKILL.md",
+      "computedHash": "b93be6db5090537d32f5de35d5778413128a7ab1df60d762b6391744471c3d45"
+    },
+    "startup-launch-playbook": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/startup-launch-playbook/SKILL.md",
+      "computedHash": "ee8dddbbd15fd5a9f0a40d7ecff4f24a28c103e6dbfa2174a78668a01d64ba30"
+    },
+    "startup-marketing-playbook": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/startup-marketing-playbook/SKILL.md",
+      "computedHash": "c9de1dfc86aacf41adc0e76ece1de8e9eb9523fa07df240165177d5cc8d2d357"
+    },
+    "unsafe-checker": {
+      "source": "actionbook/rust-skills",
+      "sourceType": "github",
+      "skillPath": "skills/unsafe-checker/SKILL.md",
+      "computedHash": "b63b238f2d47dc32ca026d8a1401eee24e0083f6057202aaa921075cc29a05eb"
+    },
+    "viral-marketing-playbook": {
+      "source": "gingiris-1031/gingiris-skills",
+      "sourceType": "github",
+      "skillPath": "skills/viral-marketing-playbook/SKILL.md",
+      "computedHash": "557e27a48a6149771d931b9f86b7b7d96147a089a37511d861c5925e1aaddc0e"
+    }
+  }
+}

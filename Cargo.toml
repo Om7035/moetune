@@ -1,0 +1,53 @@
+[package]
+name = "moetune"
+version = "0.1.0"
+edition = "2021"
+description = "Hardware autotuner for local MoE models — measures true NVMe IOPS and generates ready-to-run deployment configs"
+license = "MIT"
+repository = "https://github.com/yourorg/moetune"
+readme = "README.md"
+keywords = ["mixture-of-experts", "llm", "hardware", "benchmark", "autotuner"]
+categories = ["command-line-utilities", "hardware-support"]
+
+[dependencies]
+# CLI
+clap = { version = "4.5", features = ["derive"] }
+
+# Hardware detection (RAM, CPU, OS, basic disk)
+sysinfo = "0.30"
+
+# Serialization for rules and hardware state
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Templating for Docker/Shell output
+tera = "1.19"
+
+# HTTP client for opt-in telemetry (--share)
+reqwest = { version = "0.12", features = ["blocking", "json"] }
+
+# Low-level system calls for O_DIRECT and NUMA
+libc = "0.2"
+winapi = { version = "0.3", features = ["fileapi", "winbase"] }
+
+# Error handling
+anyhow = "1.0"
+thiserror = "1.0"
+
+# Logging (for --verbose)
+env_logger = "0.11"
+log = "0.4"
+
+# Better terminal colors
+colored = "2.1"
+
+# Random number generation
+rand = "0.8"
+
+# Aligned memory buffers for O_DIRECT / FILE_FLAG_NO_BUFFERING
+aligned-vec = "0.6"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

@@ -1,0 +1,590 @@
+# 🚀 Complete Build-Ready PRD: `strata`
+
+**Target Audience:** Claude Code / Cursor / GPT-Engineer (AI Coding Agent)
+**Goal:** Generate a production-grade, cross-platform Rust CLI tool with zero ambiguity.
+
+---
+
+## 📋 Part 1: System Overview & Philosophy
+
+- **Name:** `strata`
+- **Description:** Static Hardware Autotuner for MoE (Mixture of Experts) models (Colibrì, llama.cpp, vLLM).
+- **Core Constraint:** **SYNCHRONOUS, SINGLE-PASS.** Do not build a daemon, server, or async runtime. It runs once (under 5 seconds) to profile hardware, evaluates rules, and prints a config. This keeps the build simple, cross-platform, and bug-free.
+- **Status:** MVP (Phase 1). Features are strictly limited to: `Probe` → `Match Rules` → `Generate Config` → `Test (optional)`.
+
+---
+
+## 🛠️ Part 2: Exact Technology Stack (Cargo.toml)
+
+**Rust Edition:** 2021
+
+```toml
+[package]
+name = "strata"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# CLI
+clap = { version = "4.5", features = ["derive"] }
+
+# Hardware detection (RAM, CPU, OS, basic disk)
+sysinfo = "0.30"
+
+# Serialization for rules and hardware state
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Templating for Docker/Shell output
+tera = "1.19"
+
+# HTTP client for opt-in telemetry (--share)
+reqwest = { version = "0.12", features = ["blocking", "json"] }
+
+# Low-level system calls for O_DIRECT and NUMA (we only use posix/winapi features)
+libc = "0.2"
+winapi = { version = "0.3", features = ["fileapi", "winbase"] }
+
+# Error handling (keep it simple)
+anyhow = "1.0"
+thiserror = "1.0"
+
+# Logging (for --verbose)
+env_logger = "0.11"
+log = "0.4"
+
+# Optional: Better terminal colors for pretty output
+colored = "2.1"
+```
+
+**Critical Decision:** **NO ASYNC RUNTIME.** We use standard blocking `std::fs` and `std::thread::sleep` for benchmarks. This reduces compile time, dependency risk, and complexity. The benchmark lasts 2-3 seconds—blocking is perfectly acceptable.
+
+---
+
+## 🗂️ Part 3: Full File & Directory Structure
+
+This is the exact tree the AI must generate:
+
+```
+src/
+├── main.rs                 # Entry point, CLI dispatch
+├── cli.rs                  # Clap structs (Args, Subcommands)
+├── hardware/
+│   ├── mod.rs              # Public exports
+│   ├── probe.rs            # Orchestrates all probes
+│   ├── memory.rs           # RAM size + bandwidth benchmark
+│   ├── disk.rs             # NVMe O_DIRECT random read IOPS
+│   ├── cpu.rs              # Topology, threads, architecture
+│   └── gpu.rs              # VRAM detection (NVIDIA/Apple/Metal)
+├── rules/
+│   ├── mod.rs              # Rule engine interface
+│   ├── engine.rs           # Matches hardware against ruleset
+│   └── embedded_rules.rs   # DEFAULT_RULES as a static JSON string
+├── generate/
+│   ├── mod.rs              # Public exports
+│   ├── config_builder.rs   # Maps rule output to config strings
+│   ├── docker.rs           # Tera template: Dockerfile/docker-compose.yml
+│   └── shell.rs            # Tera template: run.sh / run.ps1
+├── validate/
+│   ├── mod.rs              # --test logic
+│   └── runner.rs           # Spawns the engine (Colibrì/llama.cpp) for 50 tokens
+└── telemetry/
+    ├── mod.rs              # --share logic
+    └── anonymizer.rs       # Strips user-identifiable info before upload
+```
+
+---
+
+## 🧬 Part 4: Complete Data Models (Rust Structs)
+
+Copy these into the respective `mod.rs` files.
+
+### `hardware/mod.rs` - Hardware Profile
+
+```rust
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct HardwareProfile {
+    pub os: String,                // "linux", "macos", "windows"
+    pub arch: String,              // "x86_64", "aarch64"
+    pub cpu_cores: u16,
+    pub cpu_model: String,
+    
+    // RAM
+    pub ram_gb: u16,
+    pub ram_bandwidth_mbps: u64,   // Measured via memcpy bench
+    
+    // Disk (NVMe/SSD)
+    pub disk_random_read_iops: u64, // 4K Q1T1 random reads
+    pub disk_sequential_read_mbps: u64,
+    
+    // GPU
+    pub vram_mb: u64,              // 0 if no dedicated GPU (handles Apple Silicon)
+    pub gpu_vendor: String,        // "nvidia", "amd", "apple", "none"
+    
+    // Flags for special hardware
+    pub is_apple_silicon: bool,
+}
+```
+
+### `rules/engine.rs` - Rule Definition
+
+```rust
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Rule {
+    pub id: u32,
+    pub priority: u32,
+    pub name: String,
+    
+    // Conditions (Inclusive bounds, 0 means "ignore")
+    pub min_ram_gb: u16,
+    pub max_ram_gb: u16, // 0 = unlimited
+    pub min_disk_iops: u64,
+    pub min_vram_mb: u64,
+    pub allowed_archs: Vec<String>, // empty = all
+    
+    // Outputs (The config parameters)
+    pub pilot_enabled: bool,
+    pub parallel_load_threads: u8,
+    pub kv_cache_mb: u32,
+    pub prefetch_experts: u8,
+    pub notes: String,
+}
+```
+
+### `generate/config_builder.rs` - Final Config Output
+
+```rust
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TunedConfig {
+    pub engine: String,            // "colibri" or "llamacpp"
+    pub env_vars: std::collections::HashMap<String, String>,
+    pub startup_command: String,   // The actual command to run
+    pub docker_compose_yaml: Option<String>,
+    pub shell_script: String,
+}
+```
+
+---
+
+## ⚙️ Part 5: Exact CLI Spec (Clap Derive)
+
+Place this in `src/cli.rs`.
+
+```rust
+use clap::{Parser, Subcommand};
+
+#[derive(Parser)]
+#[command(name = "strata")]
+#[command(about = "Hardware autotuner for local MoE AI models", long_about = None)]
+pub struct Args {
+    #[command(subcommand)]
+    pub command: Commands,
+
+    /// Enable verbose logging (e.g., RUST_LOG=debug)
+    #[arg(short, long, global = true)]
+    pub verbose: bool,
+}
+
+#[derive(Subcommand)]
+pub enum Commands {
+    /// Profile the current system and print hardware JSON
+    Profile {
+        /// Output raw JSON to stdout
+        #[arg(long)]
+        json: bool,
+    },
+    
+    /// Generate an optimized config based on the current hardware
+    Generate {
+        /// Engine target: "colibri" or "llamacpp"
+        #[arg(short, long, default_value = "colibri")]
+        engine: String,
+
+        /// Path to the model file (used in the generated script)
+        #[arg(short, long)]
+        model_path: Option<String>,
+
+        /// Output directory for the generated files
+        #[arg(short, long, default_value = "./")]
+        output_dir: String,
+    },
+    
+    /// Run a 50-token validation test on the generated config
+    Test {
+        /// Path to the config file or directory
+        #[arg(short, long)]
+        config_path: String,
+    },
+    
+    /// (Opt-in) Anonymously share hardware profile to improve community rules
+    Share {
+        /// Force upload even if already uploaded
+        #[arg(long)]
+        force: bool,
+    },
+}
+```
+
+---
+
+## 🧠 Part 6: Core Implementation Blueprint (Per File)
+
+### `src/hardware/disk.rs` - The CRITICAL Benchmark
+
+This is the most important file. It must bypass the OS page cache.
+
+**Implementation Strategy:**
+1. Create a 1GB test file (`/tmp/strata_bench` or `%TEMP%/strata_bench`).
+2. Use `O_DIRECT` (Linux) / `FILE_FLAG_NO_BUFFERING` (Windows).
+3. Perform 1,000 random reads of 4KB (Q1T1) across the file.
+4. Measure the total time and calculate IOPS.
+
+**Rust Code Skeleton:**
+
+```rust
+use std::fs::File;
+use std::os::unix::fs::OpenOptionsExt; // Linux
+use std::os::windows::fs::OpenOptionsExt; // Windows
+use std::io::{Read, Seek, SeekFrom};
+use std::time::Instant;
+use rand::Rng;
+
+#[cfg(target_os = "linux")]
+fn open_direct(path: &str) -> std::io::Result<File> {
+    use std::fs::OpenOptions;
+    OpenOptions::new()
+        .read(true)
+        .custom_flags(libc::O_DIRECT)
+        .open(path)
+}
+
+#[cfg(target_os = "windows")]
+fn open_direct(path: &str) -> std::io::Result<File> {
+    use std::fs::OpenOptions;
+    OpenOptions::new()
+        .read(true)
+        .custom_flags(winapi::um::winbase::FILE_FLAG_NO_BUFFERING)
+        .open(path)
+}
+
+pub fn benchmark_random_read_iops(path: &str) -> u64 {
+    let mut file = open_direct(path).expect("Failed to open file with O_DIRECT");
+    let file_size = file.metadata().unwrap().len();
+    let block_size = 4096; // 4K
+    let num_ops = 1000;
+    
+    let mut rng = rand::thread_rng();
+    let mut buffer = vec![0u8; block_size];
+    
+    // Ensure buffer is aligned for O_DIRECT (requires 512-byte alignment on Linux)
+    // SAFETY: O_DIRECT requires aligned memory. We use a vec with alignment.
+    #[cfg(target_os = "linux")]
+    let mut buffer = {
+        let layout = std::alloc::Layout::from_size_align(block_size, 512).unwrap();
+        unsafe {
+            let ptr = std::alloc::alloc_zeroed(layout);
+            Vec::from_raw_parts(ptr, block_size, block_size)
+        }
+    };
+    
+    let start = Instant::now();
+    for _ in 0..num_ops {
+        let offset = rng.gen_range(0..(file_size - block_size as u64));
+        file.seek(SeekFrom::Start(offset)).unwrap();
+        file.read_exact(&mut buffer).unwrap();
+    }
+    let duration = start.elapsed();
+    
+    // Return IOPS
+    num_ops as u64 / duration.as_secs().max(1)
+}
+```
+
+### `src/rules/embedded_rules.rs` - The Rule Database
+
+Store the rules as a static JSON string. This allows easy updates without recompiling for community PRs.
+
+```rust
+pub const DEFAULT_RULES: &str = r#"[
+    {
+        "id": 1,
+        "priority": 10,
+        "name": "Safe Mode (Low RAM/Slow Disk)",
+        "min_ram_gb": 0,
+        "max_ram_gb": 16,
+        "min_disk_iops": 0,
+        "min_vram_mb": 0,
+        "allowed_archs": [],
+        "pilot_enabled": false,
+        "parallel_load_threads": 2,
+        "kv_cache_mb": 1024,
+        "prefetch_experts": 0,
+        "notes": "Conservative settings to avoid OOM."
+    },
+    {
+        "id": 2,
+        "priority": 20,
+        "name": "Balanced (32GB RAM, Gen4 NVMe)",
+        "min_ram_gb": 16,
+        "max_ram_gb": 32,
+        "min_disk_iops": 3000,
+        "min_vram_mb": 0,
+        "allowed_archs": [],
+        "pilot_enabled": true,
+        "parallel_load_threads": 4,
+        "kv_cache_mb": 2048,
+        "prefetch_experts": 1,
+        "notes": "Default for most prosumers."
+    },
+    {
+        "id": 3,
+        "priority": 30,
+        "name": "Aggressive (64GB RAM, Gen5 NVMe)",
+        "min_ram_gb": 32,
+        "max_ram_gb": 0,
+        "min_disk_iops": 10000,
+        "min_vram_mb": 0,
+        "allowed_archs": [],
+        "pilot_enabled": true,
+        "parallel_load_threads": 8,
+        "kv_cache_mb": 4096,
+        "prefetch_experts": 2,
+        "notes": "Max throughput for high-end workstations."
+    },
+    {
+        "id": 4,
+        "priority": 25,
+        "name": "Apple Silicon (Unified Memory)",
+        "min_ram_gb": 16,
+        "max_ram_gb": 0,
+        "min_disk_iops": 0,
+        "min_vram_mb": 0,
+        "allowed_archs": ["aarch64"],
+        "pilot_enabled": true,
+        "parallel_load_threads": 4,
+        "kv_cache_mb": 2048,
+        "prefetch_experts": 1,
+        "notes": "Optimized for M1/M2/M3 memory bandwidth."
+    }
+]"#;
+```
+
+### `src/validate/runner.rs` - The `--test` Feature
+
+This spawns the engine as a child process and monitors for OOM signals (exit code 137 on Linux).
+
+```rust
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
+use anyhow::Result;
+
+pub fn run_test(config_path: &str) -> Result<bool> {
+    // Assume config_path contains a `run.sh` or `docker-compose.yml`
+    // For simplicity, we execute a dry-run script.
+    
+    let start = Instant::now();
+    let output = Command::new("sh")
+        .arg("-c")
+        .arg(format!("bash {}/run.sh --test", config_path)) // Simple wrapper
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .status();
+
+    match output {
+        Ok(status) => {
+            let elapsed = start.elapsed();
+            if status.success() {
+                println!("✅ Test passed! TTFT: ~{}ms", elapsed.as_millis());
+                return Ok(true);
+            } else {
+                eprintln!("❌ Test failed: Engine crashed (OOM likely).");
+                return Ok(false);
+            }
+        }
+        Err(e) => {
+            eprintln!("❌ Failed to spawn engine: {}", e);
+            return Ok(false);
+        }
+    }
+}
+```
+
+---
+
+## 📝 Part 7: Execution Flow (main.rs)
+
+1. **Parse CLI** -> `Args`.
+2. **Match Subcommand**:
+   - `Profile` -> Gather hardware, print JSON/table.
+   - `Generate` -> Probe hardware, load `DEFAULT_RULES`, find best match, use `Tera` to render `docker-compose.yml` and `run.sh` in the target output directory.
+   - `Test` -> Run the validator (spawns engine).
+   - `Share` -> POST anonymized JSON to a public endpoint (e.g., `api.strata.dev`).
+
+---
+
+## 🧪 Part 8: Testing Strategy
+
+- **Unit Tests:** Test rule priority matching logic.
+- **Integration Tests:** Mock the filesystem using `tempfile` to ensure `O_DIRECT` fallback works.
+- **Cross-Platform CI:** Use GitHub Actions matrix (ubuntu, macos, windows). Ensure builds pass on all three.
+
+---
+
+## 🎯 Part 9: Acceptance Criteria (MVP Definition)
+
+The AI is done building when these commands succeed without errors:
+
+```bash
+# 1. Build
+cargo build --release
+
+# 2. Profile
+./target/release/strata profile
+
+# 3. Generate config
+./target/release/strata generate --engine colibri --model-path /path/to/model.gguf
+
+# 4. Test (manual) - user runs this
+bash ./run.sh --test # Must output "✅ Test passed!" without OOM.
+
+# 5. (Optional) Share
+./target/release/strata share
+```
+
+---
+
+## 🔧 Part 10: Developer Notes for the AI
+
+1.  **Do not use `async`.** Keep the runtime synchronous (`main()` returns `Result<(), Box<dyn Error>>`).
+2.  **Panic Handling:** Use `anyhow` for app-level errors, but prefer `Result` propagation. Only panic if the hardware is unbelievably broken (e.g., cannot allocate 1GB test file).
+3.  **Compatibility:** For Windows, `O_DIRECT` equivalent is `FILE_FLAG_NO_BUFFERING`. Ensure the test file is opened with `OpenOptions::new().read(true).write(true)` on Windows because `FILE_FLAG_NO_BUFFERING` requires write access for some reason.
+4.  **Apple Silicon:** If `std::env::consts::ARCH == "aarch64"` and `std::env::consts::OS == "macos"`, set `is_apple_silicon = true`. Treat `ram_gb` as both RAM and VRAM.
+5.  **Tera Templates:** Place them in a `templates/` directory relative to the binary, or embed them using `include_str!`.
+
+---
+
+## 🚀 Final Instruction to Claude Code
+
+> *"Build the entire `strata` project strictly following this PRD. Prioritize correctness and cross-platform stability over micro-optimizations. Use the `rules.json` embedded as described. Implement O_DIRECT for the disk benchmark as the number one priority. Ensure the `generate` command outputs a working `run.sh` and `docker-compose.yml` that a user can execute immediately."*
+
+---
+
+This PRD is **ready for direct ingestion**. Every crate, struct, and function signature is explicitly defined, leaving zero room for hallucinations or guesswork. Build it.
+
+-------------------------------------------
+-------------------------------------------
+also this:
+Yes, **this PRD is absolutely ready to be handed to an AI coding agent** (like Claude Code, Cursor, or GitHub Copilot Workspace). It is exceptionally well-structured, leaves zero ambiguity on architecture, and enforces the "brutally narrow scope" perfectly.
+
+However, before you paste this into your AI agent, I have identified **two critical, tiny fixes** that will prevent the AI from hallucinating or hitting immediate compile/runtime errors. 
+
+Apply these two tweaks to your PRD, then feed it to the AI.
+
+---
+
+### 🔧 Two Critical Pre-Flight Fixes for the AI
+
+#### Fix 1: Add Missing Dependencies to `Cargo.toml`
+The `disk.rs` blueprint uses `rand`, and safe memory alignment for `O_DIRECT` is much easier with a dedicated crate. Add these to your `[dependencies]`:
+```toml
+# Add these to the existing Cargo.toml list
+rand = "0.8"
+aligned-vec = "0.6" # Crucial for safe, crash-free O_DIRECT / FILE_FLAG_NO_BUFFERING alignment
+```
+
+#### Fix 2: Make the `O_DIRECT` Blueprint AI-Proof
+Raw `std::alloc` in the provided skeleton is prone to AI hallucination and memory leaks. Replace the `disk.rs` skeleton in the PRD with this **safer, AI-proof version** that uses `aligned-vec`:
+
+```rust
+// src/hardware/disk.rs (Replace the skeleton with this)
+use std::fs::{File, OpenOptions};
+use std::io::{Read, Seek, SeekFrom};
+use std::time::Instant;
+use rand::Rng;
+use aligned_vec::{avec, AVec};
+
+#[cfg(target_os = "linux")]
+fn open_direct(path: &str) -> std::io::Result<File> {
+    OpenOptions::new()
+        .read(true)
+        .custom_flags(libc::O_DIRECT)
+        .open(path)
+}
+
+#[cfg(target_os = "windows")]
+fn open_direct(path: &str) -> std::io::Result<File> {
+    OpenOptions::new()
+        .read(true)
+        .write(true) // Windows requires write access for FILE_FLAG_NO_BUFFERING
+        .custom_flags(winapi::um::winbase::FILE_FLAG_NO_BUFFERING)
+        .open(path)
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "windows")))]
+fn open_direct(path: &str) -> std::io::Result<File> {
+    // Fallback for macOS/others: standard read (macOS makes true O_DIRECT very difficult)
+    File::open(path)
+}
+
+pub fn benchmark_random_read_iops(path: &str) -> u64 {
+    let mut file = open_direct(path).expect("Failed to open file for benchmark");
+    let file_size = file.metadata().unwrap().len();
+    let block_size: usize = 4096; // 4K
+    let num_ops: usize = 1000;
+    
+    // Safely allocate a 512-byte aligned buffer for O_DIRECT compatibility
+    let mut buffer: AVec<u8> = avec![0; block_size];
+    let mut rng = rand::thread_rng();
+    
+    let start = Instant::now();
+    for _ in 0..num_ops {
+        let max_offset = file_size.saturating_sub(block_size as u64);
+        let offset = rng.gen_range(0..=max_offset);
+        
+        let _ = file.seek(SeekFrom::Start(offset));
+        let _ = file.read_exact(&mut buffer);
+    }
+    let duration = start.elapsed();
+    
+    // Calculate IOPS (ops per second)
+    let secs = duration.as_secs_f64().max(0.001); // Prevent division by zero
+    (num_ops as f64 / secs) as u64
+}
+```
+
+---
+
+### 🚀 How to Execute This with Claude Code / Cursor
+
+1. **Initialize the Project**: Open your terminal and run:
+   ```bash
+   mkdir strata && cd strata
+   cargo init
+   ```
+2. **Open in Cursor / Claude Code**: Open the `strata` folder in your AI-powered IDE.
+3. **The Master Prompt**: Copy the **entire PRD** you wrote above (with the two fixes applied), and paste it into the AI chat with this exact prefix:
+
+> *"Act as an expert Senior Rust Engineer. I am providing you with a complete, build-ready PRD for a CLI tool called `strata`. 
+> 
+> **Your Task:** Generate the entire project structure and code exactly as specified in this PRD. 
+> **Rules:** 
+> 1. Do not add async/await. Keep it strictly synchronous.
+> 2. Use the `aligned-vec` crate for the `O_DIRECT` buffer to prevent segfaults.
+> 3. If a file is not explicitly detailed, infer the simplest, most robust implementation that satisfies the Acceptance Criteria.
+> 4. Output the code file by file, or use your built-in file creation tools to build the entire tree.
+> 
+> Here is the PRD:
+> [PASTE YOUR ENTIRE PRD HERE]"*
+
+---
+
+### Why This Will Work Flawlessly
+AI coding agents thrive on **explicit constraints**. By telling it *exactly* which crates to use, *exactly* what the folder structure is, and *explicitly forbidding* async complexity, you have removed 99% of the variables that cause AI to generate bloated, broken, or hallucinated code.
+
+You have done the hard part: the architecture, the research, and the scoping. Now, let the AI do the typing. 
+
+**Go build it.** Let me know if the AI hits any snags during generation, and we will patch them instantly.

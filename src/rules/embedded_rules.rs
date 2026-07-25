@@ -1,0 +1,62 @@
+pub const DEFAULT_RULES: &str = r#"[
+    {
+        "id": 1,
+        "priority": 10,
+        "name": "Safe Mode (Low RAM/Slow Disk)",
+        "min_ram_gb": 0,
+        "max_ram_gb": 16,
+        "min_disk_iops": 0,
+        "min_vram_mb": 0,
+        "allowed_archs": [],
+        "pilot_enabled": false,
+        "parallel_load_threads": 2,
+        "kv_cache_mb": 1024,
+        "prefetch_experts": 0,
+        "notes": "Conservative settings to avoid OOM."
+    },
+    {
+        "id": 2,
+        "priority": 20,
+        "name": "Balanced (32GB RAM, Gen4 NVMe)",
+        "min_ram_gb": 16,
+        "max_ram_gb": 32,
+        "min_disk_iops": 3000,
+        "min_vram_mb": 0,
+        "allowed_archs": [],
+        "pilot_enabled": true,
+        "parallel_load_threads": 4,
+        "kv_cache_mb": 2048,
+        "prefetch_experts": 1,
+        "notes": "Default for most prosumers."
+    },
+    {
+        "id": 3,
+        "priority": 30,
+        "name": "Aggressive (64GB RAM, Gen5 NVMe)",
+        "min_ram_gb": 32,
+        "max_ram_gb": 0,
+        "min_disk_iops": 10000,
+        "min_vram_mb": 0,
+        "allowed_archs": [],
+        "pilot_enabled": true,
+        "parallel_load_threads": 8,
+        "kv_cache_mb": 4096,
+        "prefetch_experts": 2,
+        "notes": "Max throughput for high-end workstations."
+    },
+    {
+        "id": 4,
+        "priority": 25,
+        "name": "Apple Silicon (Unified Memory)",
+        "min_ram_gb": 16,
+        "max_ram_gb": 0,
+        "min_disk_iops": 0,
+        "min_vram_mb": 0,
+        "allowed_archs": ["aarch64"],
+        "pilot_enabled": true,
+        "parallel_load_threads": 4,
+        "kv_cache_mb": 2048,
+        "prefetch_experts": 1,
+        "notes": "Optimized for M1/M2/M3 memory bandwidth."
+    }
+]"#;
