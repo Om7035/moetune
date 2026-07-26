@@ -4,12 +4,12 @@
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/rust-2021-orange.svg)](Cargo.toml)
-[![CI](https://github.com/yourorg/moetune/actions/workflows/ci.yml/badge.svg)](https://github.com/yourorg/moetune/actions/workflows/ci.yml)
+[![CI](https://github.com/Om7035/moetune/actions/workflows/ci.yml/badge.svg)](https://github.com/Om7035/moetune/actions/workflows/ci.yml)
 [![Platform](https://img.shields.io/badge/platform-linux%20%7C%20windows%20%7C%20macos-lightgrey.svg)](#)
 
 Running a 70B+ MoE model (Colibrì, llama.cpp) locally means guessing thread counts, KV-cache size, and expert-prefetch settings — get it wrong and you OOM crash or thrash your disk. `moetune` profiles your **actual** hardware in under 5 seconds — including true NVMe random-read IOPS, bypassing the OS page cache — and hands you a ready-to-run `run.sh` / `docker-compose.yml` tuned to what your machine can really do.
 
-⭐ **If this saves you a crashed inference run, a star helps others find it.**
+🧪 **Brand new — try it on your hardware and open an issue for anything that looks wrong.**
 
 ---
 
@@ -24,7 +24,7 @@ Running a 70B+ MoE model (Colibrì, llama.cpp) locally means guessing thread cou
 ## Quick Start
 
 ```bash
-git clone https://github.com/yourorg/moetune
+git clone https://github.com/Om7035/moetune
 cd moetune
 cargo build --release
 
@@ -33,6 +33,27 @@ cargo build --release
 ```
 
 That's it — `run.sh` and `docker-compose.yml` land in your output directory, tuned to your measured hardware.
+
+## Example Output
+
+```
+$ moetune profile
+
+  OS:      linux (x86_64)
+  CPU:     16 cores — AMD Ryzen 9 7950X
+  RAM:     64 GB @ 42,100 MB/s bandwidth
+
+  Disk (O_DIRECT, page cache bypassed):
+    Random 4K read:   187,400 IOPS
+    Sequential read:  6,850 MB/s
+
+  GPU:     NVIDIA RTX 4090 — 24,564 MB VRAM
+
+  → Matched rule: "Aggressive" (32GB+ RAM, 10k+ IOPS)
+  → 8 parallel load threads, 4GB KV cache, expert prefetch enabled
+```
+
+The numbers above are illustrative — `moetune generate` writes these exact values into `run.sh`/`docker-compose.yml` as environment variables, not a guess.
 
 ## Key Features
 
@@ -85,7 +106,3 @@ PRs welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the dev setup.
 ## License
 
 [MIT](LICENSE)
-
-## ⭐ Star History
-
-[![Star History Chart](https://api.star-history.com/svg?repos=yourorg/moetune&type=Date)](https://star-history.com/#yourorg/moetune&Date)
