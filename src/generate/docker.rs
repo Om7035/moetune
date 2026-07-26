@@ -1,3 +1,4 @@
+use anyhow::{Context as _, Result};
 use std::collections::HashMap;
 use tera::{Context, Tera};
 
@@ -9,7 +10,7 @@ pub fn render_docker_compose(
     env_vars: &HashMap<String, String>,
     startup_command: &str,
     model_path: Option<&str>,
-) -> String {
+) -> Result<String> {
     let mut context = Context::new();
     context.insert("rule_name", rule_name);
     context.insert("engine", engine);
@@ -17,5 +18,5 @@ pub fn render_docker_compose(
     context.insert("startup_command", startup_command);
     context.insert("model_path", &model_path);
 
-    Tera::one_off(TEMPLATE, &context, false).unwrap_or_default()
+    Tera::one_off(TEMPLATE, &context, false).context("failed to render docker-compose.yml template")
 }

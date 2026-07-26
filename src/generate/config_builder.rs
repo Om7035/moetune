@@ -1,3 +1,4 @@
+use anyhow::Result;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
@@ -14,31 +15,31 @@ pub struct TunedConfig {
     pub shell_script: String,
 }
 
-pub fn build_config(engine: &str, model_path: Option<&str>, rule: &Rule) -> TunedConfig {
+pub fn build_config(engine: &str, model_path: Option<&str>, rule: &Rule) -> Result<TunedConfig> {
     let mut env_vars = HashMap::new();
     env_vars.insert(
-        "STRATA_PARALLEL_LOAD_THREADS".to_string(),
+        "MOETUNE_PARALLEL_LOAD_THREADS".to_string(),
         rule.parallel_load_threads.to_string(),
     );
-    env_vars.insert("STRATA_KV_CACHE_MB".to_string(), rule.kv_cache_mb.to_string());
+    env_vars.insert("MOETUNE_KV_CACHE_MB".to_string(), rule.kv_cache_mb.to_string());
     env_vars.insert(
-        "STRATA_PREFETCH_EXPERTS".to_string(),
+        "MOETUNE_PREFETCH_EXPERTS".to_string(),
         rule.prefetch_experts.to_string(),
     );
-    env_vars.insert("STRATA_PILOT_ENABLED".to_string(), rule.pilot_enabled.to_string());
+    env_vars.insert("MOETUNE_PILOT_ENABLED".to_string(), rule.pilot_enabled.to_string());
 
     let model_arg = model_path.unwrap_or("/path/to/model.gguf");
-    let startup_command = format!("{engine} --model \"{model_arg}\" --threads $STRATA_PARALLEL_LOAD_THREADS");
+    let startup_command = format!("{engine} --model \"{model_arg}\" --threads $MOETUNE_PARALLEL_LOAD_THREADS");
 
-    let shell_script = render_shell_script(&rule.name, &env_vars, &startup_command);
+    let shell_script = render_shell_script(&rule.name, &env_vars, &startup_command)?;
     let docker_compose_yaml =
-        render_docker_compose(&rule.name, engine, &env_vars, &startup_command, model_path);
+        render_docker_compose(&rule.name, engine, &env_vars, &startup_command, model_path)?;
 
-    TunedConfig {
+    Ok(TunedConfig {
         engine: engine.to_string(),
         env_vars,
         startup_command,
         docker_compose_yaml: Some(docker_compose_yaml),
         shell_script,
-    }
+    })
 }

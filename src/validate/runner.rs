@@ -1,4 +1,4 @@
-use anyhow::Result;
+use anyhow::{Context, Result};
 use std::process::{Command, Stdio};
 use std::time::Instant;
 
@@ -13,7 +13,8 @@ pub fn run_test(config_path: &str) -> Result<bool> {
         .arg("--test")
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
-        .status()?;
+        .status()
+        .context("could not launch bash — on Windows, install Git Bash or WSL and ensure `bash` is on PATH")?;
 
     let elapsed = start.elapsed();
     if status.success() {

@@ -1,7 +1,7 @@
 use clap::{Parser, Subcommand};
 
 #[derive(Parser)]
-#[command(name = "strata")]
+#[command(name = "moetune")]
 #[command(about = "Hardware autotuner for local MoE AI models", long_about = None)]
 pub struct Args {
     #[command(subcommand)]

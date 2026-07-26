@@ -5,7 +5,7 @@ use anyhow::Result;
 use crate::hardware::HardwareProfile;
 use anonymizer::anonymize;
 
-const SHARE_ENDPOINT: &str = "https://api.strata.dev/v1/share";
+const SHARE_ENDPOINT: &str = "https://api.moetune.dev/v1/share";
 
 /// Opt-in: POSTs an anonymized hardware profile to help tune community rules.
 pub fn share(profile: &HardwareProfile, _force: bool) -> Result<()> {

@@ -41,7 +41,7 @@ fn run_profile(json: bool) -> Result<()> {
 fn run_generate(engine: &str, model_path: Option<&str>, output_dir: &str) -> Result<()> {
     let profile = hardware::probe_hardware();
     let rule = rules::engine::match_rule(&profile)?;
-    let config = generate::config_builder::build_config(engine, model_path, &rule);
+    let config = generate::config_builder::build_config(engine, model_path, &rule)?;
     generate::write_outputs(&config, output_dir)?;
     println!("Generated config using rule: {}", rule.name);
     Ok(())

@@ -1,4 +1,4 @@
-use aligned_vec::{avec, AVec};
+use aligned_vec::{avec, AVec, ConstAlign};
 use rand::Rng;
 use std::fs::{File, OpenOptions};
 use std::io::{Read, Seek, SeekFrom, Write};
@@ -8,8 +8,10 @@ const TEST_FILE_SIZE: u64 = 1024 * 1024 * 1024; // 1GB
 const BLOCK_SIZE: usize = 4096; // 4K
 const NUM_OPS: usize = 1000;
 
+const SECTOR_ALIGN: u64 = 4096; // covers both 512 and 4096 physical sector sizes
+
 fn temp_bench_path() -> std::path::PathBuf {
-    std::env::temp_dir().join("strata_bench")
+    std::env::temp_dir().join("moetune_bench")
 }
 
 fn ensure_test_file(path: &std::path::Path) -> std::io::Result<()> {
@@ -45,11 +47,16 @@ fn open_direct(path: &std::path::Path) -> std::io::Result<File> {
         .open(path)
 }
 
-#[cfg(not(any(target_os = "linux", target_os = "windows")))]
+#[cfg(target_os = "macos")]
 fn open_direct(path: &std::path::Path) -> std::io::Result<File> {
-    // macOS true O_DIRECT (F_NOCACHE) requires an fcntl call; fall back to
-    // buffered reads here rather than adding a macOS-only unsafe path.
-    File::open(path)
+    use std::os::unix::io::AsRawFd;
+    let file = OpenOptions::new().read(true).open(path)?;
+    // SAFETY: fcntl(F_NOCACHE) on a valid fd we just opened; return value checked below.
+    let ret = unsafe { libc::fcntl(file.as_raw_fd(), libc::F_NOCACHE, 1) };
+    if ret == -1 {
+        return Err(std::io::Error::last_os_error());
+    }
+    Ok(file)
 }
 
 /// Measures random 4K read IOPS, bypassing the OS page cache where possible.
@@ -67,22 +74,37 @@ pub fn benchmark_random_read_iops() -> u64 {
         Err(_) => return 0,
     };
 
-    let mut buffer: AVec<u8> = avec![0; BLOCK_SIZE];
+    let mut buffer: AVec<u8, ConstAlign<4096>> = avec![[4096]| 0u8; BLOCK_SIZE];
     let mut rng = rand::thread_rng();
+
+    let max_aligned_offset = file_size.saturating_sub(BLOCK_SIZE as u64) / SECTOR_ALIGN;
+
+    // Warm-up pass: a just-written file is often still hot in the SSD's own
+    // write cache, which inflates the first measurement well above sustained
+    // physical performance. Discard these ops before timing the real run.
+    for _ in 0..(NUM_OPS / 10) {
+        let offset = rng.gen_range(0..=max_aligned_offset) * SECTOR_ALIGN;
+        if file.seek(SeekFrom::Start(offset)).is_ok() {
+            let _ = file.read_exact(&mut buffer);
+        }
+    }
+
+    let mut successful_ops = 0u64;
 
     let start = Instant::now();
     for _ in 0..NUM_OPS {
-        let max_offset = file_size.saturating_sub(BLOCK_SIZE as u64);
-        let offset = rng.gen_range(0..=max_offset);
+        let offset = rng.gen_range(0..=max_aligned_offset) * SECTOR_ALIGN;
         if file.seek(SeekFrom::Start(offset)).is_err() {
             continue;
         }
-        let _ = file.read_exact(&mut buffer);
+        if file.read_exact(&mut buffer).is_ok() {
+            successful_ops += 1;
+        }
     }
     let elapsed = start.elapsed();
 
     let secs = elapsed.as_secs_f64().max(0.001);
-    (NUM_OPS as f64 / secs) as u64
+    (successful_ops as f64 / secs) as u64
 }
 
 /// Measures sequential read throughput in MB/s over the same test file.

@@ -13,6 +13,15 @@ Running a 70B+ MoE model (Colibrì, llama.cpp) locally means guessing thread cou
 
 ---
 
+## Why this exists
+
+Every guide for running a 70B+ MoE model locally tells you to pick thread counts, KV-cache size, and expert-prefetch settings by hand — usually by copying someone else's config and hoping your machine is similar enough. It usually isn't. Two failure modes show up constantly:
+
+- **OOM crashes** — the config assumes more RAM/VRAM than you actually have, so the process dies mid-load
+- **Disk thrashing** — the config assumes your NVMe can service prefetch/paging fast enough, but the number people plug in is usually from a marketing spec sheet or a `dd` benchmark that measured RAM-speed cached reads, not real random I/O
+
+Both come from the same root cause: **nobody actually measured the machine.** `moetune` exists to remove the guessing — it probes your real, physical hardware (not what the OS reports as available, and not what the SSD's box says) in under 5 seconds, and generates the exact config your machine can actually run without falling over.
+
 ## What is this?
 
 `moetune` is a synchronous, single-pass Rust CLI. It runs once, probes your CPU/RAM/disk/GPU, matches the result against a rule set, and prints a config — no daemon, no background service, no runtime engine modifications.
@@ -21,15 +30,34 @@ Running a 70B+ MoE model (Colibrì, llama.cpp) locally means guessing thread cou
 - **Apple Silicon aware** — treats unified memory as both RAM and VRAM automatically
 - **Zero engine coupling** — only emits environment variables and CLI flags; never touches Colibrì or llama.cpp source
 
-## Quick Start
+## Install
+
+**Download a prebuilt binary** — no Rust toolchain, no compiling. Grab the one for your OS from the [latest release](https://github.com/Om7035/moetune/releases/latest), unpack it, and run:
+
+| Platform | File |
+|---|---|
+| Linux (x86_64) | `moetune-x86_64-linux.tar.gz` |
+| macOS (Apple Silicon) | `moetune-aarch64-macos.tar.gz` |
+| macOS (Intel) | `moetune-x86_64-macos.tar.gz` |
+| Windows (x86_64) | `moetune-x86_64-windows.zip` |
+
+<details>
+<summary>Build from source (for contributors)</summary>
+
+Requires a [Rust toolchain](https://rustup.rs). This is only needed if you're modifying moetune — end users should use a prebuilt binary above.
 
 ```bash
 git clone https://github.com/Om7035/moetune
 cd moetune
-cargo build --release
+cargo build --release   # binary lands in target/release/
+```
+</details>
 
-./target/release/moetune profile
-./target/release/moetune generate --engine colibri --model-path /path/to/model.gguf
+## Quick Start
+
+```bash
+moetune profile
+moetune generate --engine colibri --model-path /path/to/model.gguf
 ```
 
 That's it — `run.sh` and `docker-compose.yml` land in your output directory, tuned to your measured hardware.
