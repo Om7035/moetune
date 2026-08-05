@@ -1,3 +1,4 @@
+pub mod engine;
 pub mod gguf;
 
 use anyhow::Result;

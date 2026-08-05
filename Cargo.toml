@@ -36,6 +36,9 @@ rand = "0.8"
 # Aligned memory buffers for O_DIRECT / FILE_FLAG_NO_BUFFERING
 aligned-vec = "0.6"
 
+# Regex for parsing engine output (tok/s extraction)
+regex = "1.10"
+
 [profile.release]
 opt-level = 3
 lto = true
