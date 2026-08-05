@@ -2,6 +2,7 @@ mod cli;
 mod generate;
 mod hardware;
 mod rules;
+mod tune;
 mod validate;
 
 use anyhow::Result;
@@ -19,6 +20,7 @@ fn main() -> Result<()> {
             output_dir,
         } => run_generate(&engine, model_path.as_deref(), &output_dir),
         Commands::Test { config_path } => run_test(&config_path),
+        Commands::Tune { model, output_dir } => run_tune(&model, output_dir.as_deref()),
     }
 }
 
@@ -48,5 +50,13 @@ fn run_test(config_path: &str) -> Result<()> {
     if !passed {
         std::process::exit(1);
     }
+    Ok(())
+}
+
+fn run_tune(model_path: &std::path::Path, output_dir: Option<&std::path::Path>) -> Result<()> {
+    let result = tune::tune(model_path, output_dir)?;
+    println!("\nBest configuration found:");
+    println!("  Tokens/sec: {:.2}", result.best_tok_s);
+    println!("  Command: {}", result.command_line);
     Ok(())
 }

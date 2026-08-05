@@ -38,4 +38,15 @@ pub enum Commands {
         #[arg(short, long)]
         config_path: String,
     },
+
+    /// Tune parameters by measuring real tok/s
+    Tune {
+        /// Path to the GGUF model file
+        #[arg(short, long)]
+        model: std::path::PathBuf,
+
+        /// Output directory for results (optional)
+        #[arg(short, long)]
+        output_dir: Option<std::path::PathBuf>,
+    },
 }
