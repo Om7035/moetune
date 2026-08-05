@@ -7,7 +7,9 @@
 [![CI](https://github.com/Om7035/moetune/actions/workflows/ci.yml/badge.svg)](https://github.com/Om7035/moetune/actions/workflows/ci.yml)
 [![Platform](https://img.shields.io/badge/platform-linux%20%7C%20windows%20%7C%20macos-lightgrey.svg)](#)
 
-Running a 70B+ MoE model (Colibrì, llama.cpp) locally means guessing thread counts, KV-cache size, and expert-prefetch settings — get it wrong and you OOM crash or thrash your disk. `moetune` profiles your **actual** hardware in under 5 seconds — including true NVMe random-read IOPS, bypassing the OS page cache — and hands you a ready-to-run `run.sh` / `docker-compose.yml` tuned to what your machine can really do.
+Running a 70B+ MoE model (Colibrì, llama.cpp) locally means guessing thread counts, KV-cache size, and expert-prefetch settings — get it wrong and you OOM crash or thrash your disk. `moetune` probes your hardware (RAM, CPU, NVMe random-read performance) and generates a `run.sh` / `docker-compose.yml` tuned to what your machine can actually do.
+
+⚠️ **Status: Early. Measurement methodology is being validated.** The tool currently measures three hardware dimensions (RAM, CPU, NVMe IOPS); the generated config does not yet read these values. This is not ready for production; use on test models only.
 
 🧪 **Brand new — try it on your hardware and open an issue for anything that looks wrong.**
 
@@ -26,7 +28,7 @@ Both come from the same root cause: **nobody actually measured the machine.** `m
 
 `moetune` is a synchronous, single-pass Rust CLI. It runs once, probes your CPU/RAM/disk/GPU, matches the result against a rule set, and prints a config — no daemon, no background service, no runtime engine modifications.
 
-- **Real disk numbers, not cached ones** — uses `O_DIRECT` (Linux) / `FILE_FLAG_NO_BUFFERING` (Windows) to measure true 4K random-read IOPS, not RAM-speed reads served by the page cache
+- **Disk-aware profiling** — measures NVMe random-read IOPS (4K Q1T1) and sequential throughput to catch storage bottlenecks in MoE models that exceed VRAM
 - **Apple Silicon aware** — treats unified memory as both RAM and VRAM automatically
 - **Zero engine coupling** — only emits environment variables and CLI flags; never touches Colibrì or llama.cpp source
 
@@ -57,40 +59,40 @@ cargo build --release   # binary lands in target/release/
 
 ```bash
 moetune profile
-moetune generate --engine colibri --model-path /path/to/model.gguf
+moetune generate --engine llamacpp --model-path /path/to/model.gguf
 ```
 
 That's it — `run.sh` and `docker-compose.yml` land in your output directory, tuned to your measured hardware.
 
 ## Example Output
 
+```json
+$ moetune profile --json
+
+{
+  "os": "linux",
+  "arch": "x86_64",
+  "cpu_cores": 16,
+  "cpu_model": "AMD Ryzen 9 7950X",
+  "ram_gb": 64,
+  "disk_random_read_iops": 185000,
+  "disk_sequential_read_mbps": 6800,
+  "vram_mb": 24576,
+  "gpu_vendor": "nvidia",
+  "is_apple_silicon": false
+}
 ```
-$ moetune profile
 
-  OS:      linux (x86_64)
-  CPU:     16 cores — AMD Ryzen 9 7950X
-  RAM:     64 GB @ 42,100 MB/s bandwidth
-
-  Disk (O_DIRECT, page cache bypassed):
-    Random 4K read:   187,400 IOPS
-    Sequential read:  6,850 MB/s
-
-  GPU:     NVIDIA RTX 4090 — 24,564 MB VRAM
-
-  → Matched rule: "Aggressive" (32GB+ RAM, 10k+ IOPS)
-  → 8 parallel load threads, 4GB KV cache, expert prefetch enabled
-```
-
-The numbers above are illustrative — `moetune generate` writes these exact values into `run.sh`/`docker-compose.yml` as environment variables, not a guess.
+Run `moetune profile` to see your actual hardware on your machine (includes non-JSON pretty-print). These measured values inform the generated configuration.
 
 ## Key Features
 
 - **Bypasses the page cache** — 4K Q1T1 random reads via `O_DIRECT`/`FILE_FLAG_NO_BUFFERING`, so the IOPS number is your NVMe, not your RAM
-- **Sub-5-second profiling** — synchronous, no async runtime, no daemon to babysit
+- **Synchronous, one-shot** — no async runtime, no daemon; runs locally only
 - **Matches hardware to a rule set** — picks conservative, balanced, or aggressive KV-cache/thread settings based on measured RAM + disk + VRAM
 - **Generates what you actually run** — `run.sh` and `docker-compose.yml`, not just a JSON report
 - **Cross-platform by construction** — every OS-specific path is `#[cfg]`-gated; no Windows crate ever leaks into a macOS build
-- **Opt-in telemetry only** — `moetune share` anonymizes and uploads your profile to improve community rules; nothing leaves your machine otherwise
+- **Local-only by default** — all measurements stay on your machine; no network calls or telemetry
 
 ## Architecture
 
@@ -111,7 +113,7 @@ graph TD
 |---|---|
 | `moetune profile [--json]` | Print measured hardware profile |
 | `moetune generate --engine <colibri\|llamacpp> --model-path <path>` | Probe + emit tuned `run.sh`/`docker-compose.yml` |
-| `moetune test --config-path <dir>` | Run a 50-token validation pass on the generated config |
+| `moetune test --config-path <dir>` | Validate generated config (currently times shell script execution) |
 | `moetune share` | Opt-in: upload an anonymized profile to improve community rules |
 
 ## Claude Code / AI Agent Integration
