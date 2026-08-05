@@ -1,5 +1,6 @@
 use crate::hardware::HardwareProfile;
 use crate::tune::gguf::GgufHeader;
+use serde::{Deserialize, Serialize};
 
 /// Everything the solver needs to compute recommended launch parameters.
 pub struct SolverInput {
@@ -8,7 +9,7 @@ pub struct SolverInput {
 }
 
 /// Solver output: llama.cpp launch parameters.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RecommendedParams {
     pub n_cpu_moe: u32,
     pub n_gpu_layers: u32,
