@@ -24,6 +24,7 @@ fn main() -> Result<()> {
 
 fn run_profile(json: bool) -> Result<()> {
     let profile = hardware::probe_hardware();
+    hardware::cleanup_bench_file();
     if json {
         println!("{}", serde_json::to_string_pretty(&profile)?);
     } else {
@@ -34,6 +35,7 @@ fn run_profile(json: bool) -> Result<()> {
 
 fn run_generate(engine: &str, model_path: Option<&str>, output_dir: &str) -> Result<()> {
     let profile = hardware::probe_hardware();
+    hardware::cleanup_bench_file();
     let rule = rules::engine::match_rule(&profile)?;
     let config = generate::config_builder::build_config(engine, model_path, &rule)?;
     generate::write_outputs(&config, output_dir)?;

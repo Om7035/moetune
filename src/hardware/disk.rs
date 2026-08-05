@@ -160,3 +160,9 @@ pub fn benchmark_sequential_read_mbps() -> u64 {
     let mb = total_read as f64 / 1024.0 / 1024.0;
     (mb / secs).max(1.0) as u64
 }
+
+/// Clean up the 1GB benchmark file (called optionally after profiling).
+pub fn cleanup_bench_file() {
+    let path = temp_bench_path();
+    let _ = std::fs::remove_file(&path);
+}

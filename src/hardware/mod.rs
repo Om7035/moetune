@@ -5,6 +5,7 @@ mod memory;
 mod probe;
 
 pub use probe::probe_hardware;
+pub use disk::cleanup_bench_file;
 
 use serde::{Deserialize, Serialize};
 
