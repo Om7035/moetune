@@ -49,4 +49,22 @@ pub enum Commands {
         #[arg(short, long)]
         output_dir: Option<std::path::PathBuf>,
     },
+
+    /// Compare predicted vs measured tok/s
+    Compare {
+        /// Path to the GGUF model
+        #[arg(short, long)]
+        model: std::path::PathBuf,
+
+        /// Measured tok/s from actual run
+        #[arg(short, long)]
+        measured_tok_s: f64,
+    },
+
+    /// Explain why parameters are optimal
+    Explain {
+        /// Path to the GGUF model
+        #[arg(short, long)]
+        model: std::path::PathBuf,
+    },
 }
