@@ -2,6 +2,7 @@ mod cli;
 mod generate;
 mod hardware;
 mod rules;
+mod solve;
 mod tune;
 mod validate;
 

@@ -453,6 +453,7 @@ dependencies = [
  "clap",
  "libc",
  "rand",
+ "regex",
  "serde",
  "serde_json",
  "sysinfo",
