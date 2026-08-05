@@ -30,6 +30,23 @@ impl Comparison {
     }
 }
 
+impl std::fmt::Display for Comparison {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let status = if self.error_pct.abs() <= 10.0 {
+            "✓"
+        } else if self.error_pct.abs() <= 20.0 {
+            "⚠"
+        } else {
+            "✗"
+        };
+        write!(
+            f,
+            "Predicted: {:.2} tok/s | Measured: {:.2} tok/s | Error: {:+.1}% {}",
+            self.predicted_tok_s, self.measured_tok_s, self.error_pct, status
+        )
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct Sensitivity {
     pub param_name: String,

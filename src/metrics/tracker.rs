@@ -1,4 +1,4 @@
-use crate::metrics::types::Prediction;
+use crate::metrics::types::{Prediction, Comparison};
 use anyhow::{Result, Context};
 use std::path::Path;
 use std::fs::{OpenOptions, read_to_string};
@@ -34,6 +34,10 @@ pub fn load_predictions(log_file: &Path) -> Result<Vec<Prediction>> {
         }
     }
     Ok(predictions)
+}
+
+pub fn compare(predicted_tok_s: f64, measured_tok_s: f64) -> Comparison {
+    Comparison::new(predicted_tok_s, measured_tok_s)
 }
 
 #[cfg(test)]
@@ -118,5 +122,37 @@ mod tests {
         // Load should return only the valid one
         let loaded = load_predictions(&path).unwrap();
         assert_eq!(loaded.len(), 1); // Malformed skipped
+    }
+
+    #[test]
+    fn test_comparison_exact_match() {
+        let cmp = compare(4.0, 4.0);
+        assert_eq!(cmp.error_pct, 0.0);
+    }
+
+    #[test]
+    fn test_comparison_positive_error() {
+        let cmp = compare(4.0, 4.4);
+        assert!((cmp.error_pct - 10.0).abs() < 0.1);
+    }
+
+    #[test]
+    fn test_comparison_negative_error() {
+        let cmp = compare(4.0, 3.6);
+        assert!((cmp.error_pct - (-10.0)).abs() < 0.1);
+    }
+
+    #[test]
+    fn test_comparison_zero_predicted() {
+        let cmp = compare(0.0, 5.0);
+        assert_eq!(cmp.error_pct, 0.0); // Edge case: return 0%
+    }
+
+    #[test]
+    fn test_comparison_display() {
+        let cmp = compare(4.0, 4.0);
+        let s = cmp.to_string();
+        assert!(s.contains("✓")); // Status should show success
+        assert!(s.contains("0.0%"));
     }
 }
