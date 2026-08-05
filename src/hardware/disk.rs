@@ -51,7 +51,9 @@ fn open_direct(path: &std::path::Path) -> std::io::Result<File> {
 fn open_direct(path: &std::path::Path) -> std::io::Result<File> {
     use std::os::unix::io::AsRawFd;
     let file = OpenOptions::new().read(true).open(path)?;
-    // SAFETY: fcntl(F_NOCACHE) on a valid fd we just opened; return value checked below.
+    // SAFETY: fcntl with F_NOCACHE flag does not violate any safety invariants.
+    // The fd is valid (just opened), the arg is a small integer, and the call
+    // is read-only side-effect (sets a caching hint). Return value is checked.
     let ret = unsafe { libc::fcntl(file.as_raw_fd(), libc::F_NOCACHE, 1) };
     if ret == -1 {
         return Err(std::io::Error::last_os_error());
@@ -59,55 +61,80 @@ fn open_direct(path: &std::path::Path) -> std::io::Result<File> {
     Ok(file)
 }
 
-/// Measures random 4K read IOPS, bypassing the OS page cache where possible.
+/// Measures random 4K read IOPS (Q1T1, synchronous) across 5 runs, returns median.
+/// Variance may be high if the SSD has internal caching; returns 0 if noise is excessive.
 pub fn benchmark_random_read_iops() -> u64 {
+    const NUM_RUNS: usize = 5;
+    const MAX_CV: f64 = 0.5; // Refuse if coefficient of variation > 50%
+
     let path = temp_bench_path();
     if ensure_test_file(&path).is_err() {
         return 0;
     }
-    let mut file = match open_direct(&path) {
-        Ok(f) => f,
-        Err(_) => return 0,
-    };
-    let file_size = match file.metadata() {
-        Ok(m) => m.len(),
-        Err(_) => return 0,
-    };
 
-    let mut buffer: AVec<u8, ConstAlign<4096>> = avec![[4096]| 0u8; BLOCK_SIZE];
-    let mut rng = rand::thread_rng();
+    let mut results = Vec::with_capacity(NUM_RUNS);
 
-    let max_aligned_offset = file_size.saturating_sub(BLOCK_SIZE as u64) / SECTOR_ALIGN;
+    for _ in 0..NUM_RUNS {
+        let mut file = match open_direct(&path) {
+            Ok(f) => f,
+            Err(_) => return 0,
+        };
+        let file_size = match file.metadata() {
+            Ok(m) => m.len(),
+            Err(_) => return 0,
+        };
 
-    // Warm-up pass: a just-written file is often still hot in the SSD's own
-    // write cache, which inflates the first measurement well above sustained
-    // physical performance. Discard these ops before timing the real run.
-    for _ in 0..(NUM_OPS / 10) {
-        let offset = rng.gen_range(0..=max_aligned_offset) * SECTOR_ALIGN;
-        if file.seek(SeekFrom::Start(offset)).is_ok() {
-            let _ = file.read_exact(&mut buffer);
+        let mut buffer: AVec<u8, ConstAlign<4096>> = avec![[4096]| 0u8; BLOCK_SIZE];
+        let mut rng = rand::thread_rng();
+        let max_aligned_offset = file_size.saturating_sub(BLOCK_SIZE as u64) / SECTOR_ALIGN;
+
+        // Warm-up: 200 ops to warm the file descriptor and SSD's read cache
+        for _ in 0..200 {
+            let offset = rng.gen_range(0..=max_aligned_offset) * SECTOR_ALIGN;
+            if file.seek(SeekFrom::Start(offset)).is_ok() {
+                let _ = file.read_exact(&mut buffer);
+            }
         }
+
+        let mut successful_ops = 0u64;
+        let start = Instant::now();
+        for _ in 0..NUM_OPS {
+            let offset = rng.gen_range(0..=max_aligned_offset) * SECTOR_ALIGN;
+            if file.seek(SeekFrom::Start(offset)).is_err() {
+                continue;
+            }
+            if file.read_exact(&mut buffer).is_ok() {
+                successful_ops += 1;
+            }
+        }
+        let elapsed = start.elapsed();
+
+        let secs = elapsed.as_secs_f64();
+        let iops = (successful_ops as f64 / secs) as u64;
+        results.push(iops);
     }
 
-    let mut successful_ops = 0u64;
+    // Return median; refuse if variance is too high
+    results.sort_unstable();
+    let median = results[results.len() / 2];
 
-    let start = Instant::now();
-    for _ in 0..NUM_OPS {
-        let offset = rng.gen_range(0..=max_aligned_offset) * SECTOR_ALIGN;
-        if file.seek(SeekFrom::Start(offset)).is_err() {
-            continue;
-        }
-        if file.read_exact(&mut buffer).is_ok() {
-            successful_ops += 1;
-        }
+    // Compute coefficient of variation to detect excessive cache noise
+    let mean = results.iter().map(|&x| x as f64).sum::<f64>() / results.len() as f64;
+    let variance =
+        results.iter().map(|&x| (x as f64 - mean).powi(2)).sum::<f64>() / results.len() as f64;
+    let stddev = variance.sqrt();
+    let cv = stddev / mean.max(1.0);
+
+    if cv > MAX_CV {
+        return 0; // Variance too high; results unreliable
     }
-    let elapsed = start.elapsed();
 
-    let secs = elapsed.as_secs_f64().max(0.001);
-    (successful_ops as f64 / secs) as u64
+    median
 }
 
-/// Measures sequential read throughput in MB/s over the same test file.
+/// Measures sequential read throughput in MB/s (cached; buffered I/O).
+/// This is NOT O_DIRECT — it measures what OS readahead provides, which is useful
+/// for model loading speed but not for random page-fault patterns.
 pub fn benchmark_sequential_read_mbps() -> u64 {
     let path = temp_bench_path();
     if ensure_test_file(&path).is_err() {
@@ -129,7 +156,7 @@ pub fn benchmark_sequential_read_mbps() -> u64 {
     }
     let elapsed = start.elapsed();
 
-    let secs = elapsed.as_secs_f64().max(0.001);
+    let secs = elapsed.as_secs_f64();
     let mb = total_read as f64 / 1024.0 / 1024.0;
-    (mb / secs) as u64
+    (mb / secs).max(1.0) as u64
 }
