@@ -6,10 +6,6 @@ use clap::{Parser, Subcommand};
 pub struct Args {
     #[command(subcommand)]
     pub command: Commands,
-
-    /// Enable verbose logging (e.g., RUST_LOG=debug)
-    #[arg(short, long, global = true)]
-    pub verbose: bool,
 }
 
 #[derive(Subcommand)]
@@ -23,8 +19,8 @@ pub enum Commands {
 
     /// Generate an optimized config based on the current hardware
     Generate {
-        /// Engine target: "colibri" or "llamacpp"
-        #[arg(short, long, default_value = "colibri")]
+        /// Engine target: "llamacpp" (default)
+        #[arg(short, long, default_value = "llamacpp")]
         engine: String,
 
         /// Path to the model file (used in the generated script)
@@ -36,17 +32,10 @@ pub enum Commands {
         output_dir: String,
     },
 
-    /// Run a 50-token validation test on the generated config
+    /// Validate generated config
     Test {
         /// Path to the config file or directory
         #[arg(short, long)]
         config_path: String,
-    },
-
-    /// (Opt-in) Anonymously share hardware profile to improve community rules
-    Share {
-        /// Force upload even if already uploaded
-        #[arg(long)]
-        force: bool,
     },
 }

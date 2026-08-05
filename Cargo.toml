@@ -23,23 +23,12 @@ serde_json = "1.0"
 # Templating for Docker/Shell output
 tera = "1.19"
 
-# HTTP client for opt-in telemetry (--share)
-reqwest = { version = "0.12", features = ["blocking", "json"] }
-
 # Low-level system calls for O_DIRECT and NUMA
 libc = "0.2"
 winapi = { version = "0.3", features = ["fileapi", "winbase"] }
 
 # Error handling
 anyhow = "1.0"
-thiserror = "1.0"
-
-# Logging (for --verbose)
-env_logger = "0.11"
-log = "0.4"
-
-# Better terminal colors
-colored = "2.1"
 
 # Random number generation
 rand = "0.8"

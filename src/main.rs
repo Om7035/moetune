@@ -2,7 +2,6 @@ mod cli;
 mod generate;
 mod hardware;
 mod rules;
-mod telemetry;
 mod validate;
 
 use anyhow::Result;
@@ -11,10 +10,6 @@ use cli::{Args, Commands};
 
 fn main() -> Result<()> {
     let args = Args::parse();
-    if args.verbose {
-        std::env::set_var("RUST_LOG", "debug");
-    }
-    env_logger::init();
 
     match args.command {
         Commands::Profile { json } => run_profile(json),
@@ -24,7 +19,6 @@ fn main() -> Result<()> {
             output_dir,
         } => run_generate(&engine, model_path.as_deref(), &output_dir),
         Commands::Test { config_path } => run_test(&config_path),
-        Commands::Share { force } => run_share(force),
     }
 }
 
@@ -53,9 +47,4 @@ fn run_test(config_path: &str) -> Result<()> {
         std::process::exit(1);
     }
     Ok(())
-}
-
-fn run_share(force: bool) -> Result<()> {
-    let profile = hardware::probe_hardware();
-    telemetry::share(&profile, force)
 }
