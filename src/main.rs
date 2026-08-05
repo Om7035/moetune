@@ -39,10 +39,22 @@ fn run_profile(json: bool) -> Result<()> {
 fn run_generate(engine: &str, model_path: Option<&str>, output_dir: &str) -> Result<()> {
     let profile = hardware::probe_hardware();
     hardware::cleanup_bench_file();
-    let rule = rules::engine::match_rule(&profile)?;
-    let config = generate::config_builder::build_config(engine, model_path, &rule)?;
+
+    // Parse GGUF header if model path provided
+    let gguf_header = if let Some(path) = model_path {
+        tune::gguf::parse_gguf(std::path::Path::new(path))?
+    } else {
+        anyhow::bail!("--model path required for generate command")
+    };
+
+    // Use solver to compute optimal parameters
+    let params = solve::compute_optimal_params(&gguf_header, &profile)?;
+    let config = generate::config_builder::build_config(engine, model_path, &params)?;
     generate::write_outputs(&config, output_dir)?;
-    println!("Generated config using rule: {}", rule.name);
+    println!(
+        "Solver recommended: --n-cpu-moe={}, --n-gpu-layers={}, --threads={}",
+        params.n_cpu_moe, params.n_gpu_layers, params.threads
+    );
     Ok(())
 }
 
