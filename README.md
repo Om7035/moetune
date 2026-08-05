@@ -11,6 +11,8 @@ Running a 70B+ MoE model (Colibrì, llama.cpp) locally means guessing thread cou
 
 ✅ **Status: Solver deployed.** `moetune` now uses a **principled mathematical solver** to compute optimal parameters from hardware + model metadata. No more guessing, no more rules — just math.
 
+📊 **Accuracy Tracking**: Data gathering (run `moetune compare` after each measurement to build a record)
+
 🎯 **What changed:** 
 - **Before**: Hardcoded rules (if RAM > 64GB, assume aggressive settings)
 - **Now**: Four-phase solver computes optimal `--n-cpu-moe`, `--n-gpu-layers`, `--threads` from GGUF model metadata (params, layers, experts, quantization) + measured hardware
@@ -112,6 +114,54 @@ All four phases run in sequence, each honoring hardware constraints, returning `
 - **Cross-platform by construction** — every OS-specific path is `#[cfg]`-gated; no Windows crate ever leaks into a macOS build
 - **Local-only by default** — all measurements stay on your machine; no network calls or telemetry
 
+## Accuracy & Explainability (Options B + C)
+
+moetune now provides **two ways** to understand parameter choices:
+
+### Published Accuracy Tracking (Option B)
+
+Track how accurate the solver is:
+```bash
+moetune generate --model model.gguf  # Predicts: 4.2 tok/s
+moetune tune --model model.gguf      # Measures: 4.5 tok/s (actual)
+moetune compare --model model.gguf --measured-tok-s 4.5
+# Output: Predicted: 4.2 | Measured: 4.5 | Error: +7.1% ✓
+```
+
+Each `compare` call logs the result locally (`.moetune/predictions.log`). Over time, you'll see:
+- **Accuracy badge** in README (e.g., "95% of configs within ±5%")
+- Monthly aggregate error rates
+- Which parameter types are most sensitive to error
+
+### Parameter Explainability (Option C)
+
+Understand *why* each parameter was chosen:
+```bash
+moetune explain --model model.gguf
+```
+
+Output example:
+```
+Parameter Explanation
+=====================
+Phase 1: Model is 3.5 GB at Q4_0 (7B params × 0.5 factor)
+Phase 2: GPU fits 28 layers in 4 GB VRAM (28 × 125MB/layer = 3.5GB)
+Phase 3: CPU MoE: 0 layers (entire model on GPU)
+Phase 4: 8 threads (8 cores detected, RAM bandwidth sufficient)
+
+Summary: 28 GPU layers + 0 CPU layers = full model on device
+
+Sensitivity Analysis:
+  n_gpu_layers -1 → -3% tok/s
+  n_gpu_layers +1 → +2.5% tok/s (hitting VRAM limit soon)
+  threads -1 → -2% tok/s
+  threads +1 → +2% tok/s (still below plateau)
+```
+
+This transparency builds confidence: you can see the math, not just trust a black box.
+
+---
+
 ## Architecture
 
 ```mermaid
@@ -133,6 +183,8 @@ graph TD
 | `moetune generate --engine llamacpp --model-path <path>` | **[NEW] Solver-based**: Probe hardware + GGUF metadata → compute optimal params → emit tuned `run.sh`/`docker-compose.yml` |
 | `moetune tune --model <path>` | Empirical bisection: spawn llama.cpp with different flags, measure actual tok/s, find real optimum (requires llama.cpp installed) |
 | `moetune test --config-path <dir>` | Validate generated config |
+| `moetune compare --model <path> --measured-tok-s <N>` | Log actual tok/s and compare vs predicted (Option B) |
+| `moetune explain --model <path>` | Show why each parameter was chosen + sensitivity analysis (Option C) |
 | `moetune share` | Opt-in: upload an anonymized profile to improve community rules |
 
 ## Roadmap: Next Three Priorities
