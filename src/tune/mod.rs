@@ -1,3 +1,4 @@
+pub mod bisect;
 pub mod engine;
 pub mod gguf;
 
