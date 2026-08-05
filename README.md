@@ -168,11 +168,20 @@ This transparency builds confidence: you can see the math, not just trust a blac
 graph TD
     A[moetune CLI] --> B[Hardware Probe]
     B --> C[CPU / RAM / Disk / GPU]
-    A --> D[Rule Engine]
-    D --> E[Embedded Rule Set]
-    A --> F[Config Generator]
-    F --> G[run.sh]
-    F --> H[docker-compose.yml]
+    A --> D[GGUF Parser]
+    D --> E[Model Metadata]
+    E --> F[Solver Engine]
+    F --> G[Recommended Params]
+    G --> H[Config Generator]
+    H --> I[run.sh / docker-compose.yml]
+    A --> J[Metrics Module]
+    J --> K[Tracker: Log Predictions]
+    J --> L[Explainer: Parameter Reasoning]
+    J --> M[Sensitivity: Parameter Impact]
+    G --> K
+    K --> N[compare: Prediction vs Actual]
+    L --> O[explain: Show Why]
+    M --> O
 ```
 
 ## Commands
